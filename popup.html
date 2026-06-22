@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<title>ThreatVLink</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Share+Tech+Mono&family=Exo+2:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#02080f;--safe:#00e5a0;--suspicious:#ffb830;
+  --malicious:#ff3355;--blue:#1a8fff;--text:#c8e0f4;--text-dim:#4a7a9b;
+  --border:rgba(26,143,255,0.18);--card:rgba(4,12,22,0.98);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{
+  width:320px;min-height:200px;background:var(--bg);
+  color:var(--text);font-family:'Exo 2',sans-serif;
+  border:1px solid var(--border);
+}
+.header{
+  display:flex;align-items:center;gap:10px;
+  padding:14px 16px;border-bottom:1px solid var(--border);
+  background:rgba(26,143,255,0.04);
+}
+.shield{font-size:1.4rem;}
+.title{font-family:'Orbitron',monospace;font-size:.75rem;font-weight:900;
+  color:#fff;letter-spacing:.12em;}
+.sub{font-family:'Share Tech Mono',monospace;font-size:.5rem;
+  color:var(--text-dim);letter-spacing:.2em;margin-top:2px;}
+
+.scanning{padding:28px 16px;text-align:center;}
+.scan-txt{font-family:'Share Tech Mono',monospace;font-size:.7rem;
+  color:var(--blue);animation:blink 1s infinite;}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:.4;}}
+
+.result{padding:16px;}
+.verdict-row{display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:14px;}
+.verdict-word{font-family:'Orbitron',monospace;font-size:1.4rem;
+  font-weight:900;letter-spacing:.06em;}
+.score-circle{width:56px;height:56px;border-radius:50%;
+  display:flex;flex-direction:column;align-items:center;
+  justify-content:center;border:2px solid;}
+.score-num{font-family:'Orbitron',monospace;font-size:.95rem;font-weight:900;}
+.score-lbl{font-family:'Share Tech Mono',monospace;font-size:.38rem;
+  color:var(--text-dim);letter-spacing:.1em;margin-top:1px;}
+
+.info-box{background:rgba(26,143,255,0.04);border:1px solid var(--border);
+  border-radius:6px;padding:10px 12px;margin-bottom:12px;}
+.info-row{display:flex;justify-content:space-between;align-items:center;
+  padding:4px 0;border-bottom:1px solid rgba(26,143,255,0.07);}
+.info-row:last-child{border-bottom:none;}
+.info-key{font-family:'Share Tech Mono',monospace;font-size:.55rem;color:var(--text-dim);}
+.info-val{font-family:'Exo 2',sans-serif;font-size:.72rem;font-weight:600;
+  color:var(--text);text-align:right;max-width:160px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+
+.btn-full{width:100%;padding:10px;font-family:'Orbitron',monospace;
+  font-size:.62rem;font-weight:700;letter-spacing:.12em;
+  border:none;border-radius:5px;cursor:pointer;transition:.2s;
+  background:linear-gradient(135deg,#0066cc,var(--blue));
+  color:#fff;box-shadow:0 4px 16px rgba(26,143,255,0.25);}
+.btn-full:hover{transform:translateY(-1px);
+  box-shadow:0 6px 20px rgba(26,143,255,0.4);}
+
+.error{padding:20px 16px;text-align:center;}
+.err-txt{font-family:'Share Tech Mono',monospace;font-size:.65rem;
+  color:var(--malicious);line-height:1.7;}
+
+.safe .verdict-word{color:var(--safe);}
+.safe .score-circle{border-color:var(--safe);}
+.safe .score-num{color:var(--safe);}
+.suspicious .verdict-word{color:var(--suspicious);}
+.suspicious .score-circle{border-color:var(--suspicious);}
+.suspicious .score-num{color:var(--suspicious);}
+.malicious .verdict-word{color:var(--malicious);}
+.malicious .score-circle{border-color:var(--malicious);}
+.malicious .score-num{color:var(--malicious);}
+
+.topbar{height:3px;width:100%;}
+.safe .topbar{background:linear-gradient(90deg,transparent,var(--safe),transparent);}
+.suspicious .topbar{background:linear-gradient(90deg,transparent,var(--suspicious),transparent);}
+.malicious .topbar{background:linear-gradient(90deg,transparent,var(--malicious),transparent);}
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="shield">🛡</div>
+  <div>
+    <div class="title">THREATVLINK</div>
+    <div class="sub">// REAL-TIME URL PROTECTION //</div>
+  </div>
+</div>
+
+<div id="root"></div>
+
+<script src="popup.js"></script>
+</body>
+</html>
