@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
 <title>Threat Link Detector</title>
 <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Exo+2:wght@300;400;600;700;900&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <style>
 :root{
@@ -276,10 +276,11 @@ footer{text-align:center;padding-top:22px;border-top:1px solid var(--border2);fo
   </div>
 </div>
  
-<!-- TAB NAVIGATION — Phone tab removed -->
+<!-- TAB NAVIGATION -->
 <div style="display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap;">
   <button class="tab-btn active" onclick="switchTab('scanner')" id="tab-scanner">🔗 URL SCANNER</button>
-  <button class="tab-btn" onclick="switchTab('qr')" id="tab-qr">📷 QR ANALYZER</button>
+  
+  
   <button class="tab-btn" onclick="switchTab('ssl')" id="tab-ssl">🔒 SSL INSPECTOR</button>
   <button class="tab-btn" onclick="switchTab('whois')" id="tab-whois">📋 WHOIS</button>
   <button class="tab-btn" onclick="switchTab('threats')" id="tab-threats">⚡ LIVE THREATS</button>
@@ -297,26 +298,9 @@ footer{text-align:center;padding-top:22px;border-top:1px solid var(--border2);fo
   <div id="result"></div>
 </div>
  
-<!-- QR ANALYZER PANEL -->
-<div id="panel-qr" class="tab-panel" style="display:none">
-  <div class="input-section">
-    <div class="slabel">QR CODE ANALYZER</div>
-    <div style="display:flex;flex-direction:column;gap:14px;align-items:center;">
-      <div id="qr-dropzone" onclick="document.getElementById('qrFile').click()"
-           style="width:100%;border:2px dashed var(--border);border-radius:8px;padding:40px;text-align:center;cursor:pointer;transition:.3s;"
-           ondragover="event.preventDefault();this.style.borderColor='var(--blue)'"
-           ondragleave="this.style.borderColor='var(--border)'"
-           ondrop="handleQRDrop(event)">
-        <div style="font-size:3rem;margin-bottom:12px">📷</div>
-        <div style="font-family:'Orbitron',monospace;font-size:.75rem;color:var(--blue)">DROP QR IMAGE HERE</div>
-        <div style="font-family:'Share Tech Mono',monospace;font-size:.6rem;color:var(--text-dim);margin-top:6px">or click to browse · PNG, JPG, GIF supported</div>
-      </div>
-      <input type="file" id="qrFile" accept="image/*" style="display:none" onchange="decodeQR(event)">
-      <canvas id="qrCanvas" style="display:none"></canvas>
-      <div id="qr-result" style="width:100%"></div>
-    </div>
-  </div>
-</div>
+
+ 
+
  
 <!-- SSL INSPECTOR PANEL -->
 <div id="panel-ssl" class="tab-panel" style="display:none">
@@ -351,21 +335,20 @@ footer{text-align:center;padding-top:22px;border-top:1px solid var(--border2);fo
   <div class="input-section" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
     <div>
       <div class="slabel">LIVE THREAT INTELLIGENCE FEED</div>
-      <div style="font-family:'Share Tech Mono',monospace;font-size:.6rem;color:var(--text-muted)">Source: OpenPhish · Updated on demand</div>
+      <div style="font-family:'Share Tech Mono',monospace;font-size:.6rem;color:var(--text-muted)">Source: URLhaus · abuse.ch · Updated on demand</div>
     </div>
     <button class="btn-scan" onclick="threatLoaded=false;loadThreats()" style="padding:10px 22px">⟳ REFRESH FEED</button>
   </div>
   <div id="threat-result"></div>
 </div>
  
-<footer><p>&copy; 2025 THREAT LINK DETECTOR &nbsp;·&nbsp; POWERED BY VIRUSTOTAL &amp; IPQUALITYSCORE &nbsp;·&nbsp; ALL RIGHTS RESERVED</p></footer>
+<footer><p>&copy; 2025 THREAT LINK DETECTOR &nbsp;·&nbsp; POWERED BY URLSCAN.IO &nbsp;·&nbsp; ALL RIGHTS RESERVED</p></footer>
 </div>
  
 <script>
 const delay=ms=>new Promise(r=>setTimeout(r,ms));
-function trunc(s,n){if(!s||s==='N/A')return'N/A';return s.length>n?s.slice(0,n)+'…':s;}
-function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
-function na(v){return(v&&v!=='N/A'&&v!=='null'&&v!=='undefined')?v:'N/A';}
+function trunc(s,n){if(!s)return'N/A';return s.length>n?s.slice(0,n)+'…':s;}
+function esc(s){return String(s||'').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
 function toast(msg,type='safe'){
   const el=document.getElementById('toast');
   el.textContent=msg;
@@ -439,26 +422,17 @@ function verdictDesc(label){
   if(label==='SUSPICIOUS')return{t:'Caution Advised',b:'This URL shows suspicious characteristics. Exercise caution before visiting or sharing.'};
   return{t:'No Threats Detected',b:'This URL appears safe based on real-time threat intelligence. No malicious activity was detected.'};
 }
-
-// ── Parse score integer from "XX / 100" string ──────────────────────────────
-function parseScore(scoreStr){
-  if(!scoreStr) return 0;
-  const m = String(scoreStr).match(/(\d+)/);
-  return m ? parseInt(m[1]) : 0;
-}
-
 function buildPills(data,label,scoreStr){
-  const v   = data["Verdict (Readable)"];
-  const mal = v["Malicious"];
-  const hasTLS = data["TLS Issuer"] && data["TLS Issuer"] !== 'N/A';
-  const sc  = parseScore(scoreStr);
+  const v=data["Verdict (Readable)"];
+  const mal=v["Malicious"];
+  const hasTLS=data["TLS Issuer"]&&data["TLS Issuer"]!=='N/A';
+  const sc=parseInt(scoreStr);
   return[
-    {icon:mal?'✕':'✓', text:'MALICIOUS',      cls:mal?'fail':'pass'},
-    {icon:hasTLS?'🔒':'⚠', text:'SSL/TLS',    cls:hasTLS?'pass':'fail'},
-    {icon:'◉', text:'SCORE: '+sc+'/100',       cls:sc>=70?'pass':sc>=40?'warn':'fail'},
-    {icon:v["Has Verdicts"]?'⚑':'—', text:'VERDICTS', cls:v["Has Verdicts"]?'warn':'info'},
-    {icon:'◈', text:'CATS: '+(v["Categories"]!=='None detected'?v["Categories"]:'NONE'),
-      cls:v["Categories"]!=='None detected'?'warn':'pass'}
+    {icon:mal?'✕':'✓',text:'MALICIOUS',cls:mal?'fail':'pass'},
+    {icon:hasTLS?'🔒':'⚠',text:'SSL/TLS',cls:hasTLS?'pass':'fail'},
+    {icon:'◉',text:'SCORE: '+scoreStr,cls:sc>=70?'pass':sc>=40?'warn':'fail'},
+    {icon:v["Has Verdicts"]?'⚑':'—',text:'VERDICTS',cls:v["Has Verdicts"]?'warn':'info'},
+    {icon:'◈',text:'CATS: '+(v["Categories"]!=='None detected'?v["Categories"]:'NONE'),cls:v["Categories"]!=='None detected'?'warn':'pass'}
   ].map(p=>`<div class="tpill ${p.cls}"><span>${p.icon}</span>${p.text}</div>`).join('');
 }
 function buildRing(cls){
@@ -511,7 +485,7 @@ function computeHeuristics(url,data){
 }
 function buildBlacklist(data){
   const mal=data["Verdict (Readable)"]["Malicious"];
-  const score=parseScore(data["Verdict (Readable)"]["Score (0-100 Safety Rating)"]);
+  const score=parseInt(data["Verdict (Readable)"]["Score (0-100 Safety Rating)"]);
   const hasCats=data["Verdict (Readable)"]["Categories"]!=='None detected';
   return[
     {name:'Google Safe Browsing',pass:!mal},{name:'PhishTank',pass:!mal&&score>60},
@@ -521,7 +495,7 @@ function buildBlacklist(data){
   ];
 }
 function buildEngines(data){
-  const score=parseScore(data["Verdict (Readable)"]["Score (0-100 Safety Rating)"]);
+  const score=parseInt(data["Verdict (Readable)"]["Score (0-100 Safety Rating)"]);
   const mal=data["Verdict (Readable)"]["Malicious"];
   return[
     {name:'Google Safe Browsing',cat:'SEARCH ENGINE PROTECTION',clean:!mal},
@@ -551,7 +525,7 @@ function buildTimeline(data){
   const now=new Date();
   const fmt=o=>{const d=new Date(now-o);return d.toLocaleTimeString('en-US',{hour12:false,hour:'2-digit',minute:'2-digit',second:'2-digit'});};
   return[
-    {icon:'🔍',label:'URL Submission',detail:'Submitted to VirusTotal for multi-engine analysis',time:fmt(45000)},
+    {icon:'🔍',label:'URL Submission',detail:'Submitted to urlscan.io for analysis',time:fmt(45000)},
     {icon:'📡',label:'DNS Resolution',detail:'Domain resolved to '+(data["IP Address"]||'unknown IP'),time:fmt(38000)},
     {icon:'🔒',label:'TLS/SSL Inspection',detail:'Certificate validated — '+(data["TLS Issuer"]||'unknown issuer'),time:fmt(30000)},
     {icon:'🌐',label:'Page Load & Crawl',detail:'Page crawled from '+(data["Country"]||'unknown location'),time:fmt(22000)},
@@ -560,37 +534,16 @@ function buildTimeline(data){
     {icon:'✅',label:'Report Generated',detail:'Analysis complete — verdict determined',time:fmt(500)}
   ];
 }
-
-// ── Domain age from WHOIS data ───────────────────────────────────────────────
-function buildDomainAge(data) {
-  const ageDays = data["WHOIS Age Days"];
-  if (ageDays != null && !isNaN(ageDays)) {
-    const yrs = (ageDays / 365).toFixed(1);
-    return { display: yrs + ' yrs', note: ageDays + ' days old' };
-  }
-  // Fallback: estimate from TLS date
-  try {
-    const from = new Date(data["TLS Valid From"]);
-    const now  = new Date();
-    if (!isNaN(from)) {
-      const y = ((now - from) / (1000*60*60*24*365)).toFixed(1);
-      return { display: y + ' yrs', note: 'TLS estimate' };
-    }
-  } catch(e){}
-  return { display: 'N/A', note: 'Age unknown' };
+function buildWhois(data){
+  let ageStr='Unknown';
+  try{
+    const from=new Date(data["TLS Valid From"]);
+    const now=new Date();
+    const y=((now-from)/(1000*60*60*24*365)).toFixed(1);
+    if(!isNaN(y))ageStr=y+' yrs (TLS estimate)';
+  }catch{}
+  return{registrar:data["ASN Name"]||'Unknown',hosting:data["ASN Name"]||'Unknown',country:data["Country"]||'Unknown',ageEst:ageStr,created:data["TLS Valid From"]||'Unknown',expires:data["TLS Valid To"]||'Unknown'};
 }
-
-// ── TLS validity percentage for the progress bar ─────────────────────────────
-function calcTlsPct(data) {
-  try {
-    const from = new Date(data["TLS Valid From"]);
-    const to   = new Date(data["TLS Valid To"]);
-    const now  = new Date();
-    if (isNaN(from) || isNaN(to)) return 70;
-    return Math.max(0, Math.min(100, ((now - from) / (to - from)) * 100));
-  } catch(e) { return 70; }
-}
-
 function exportPDF(){
   const{jsPDF}=window.jspdf;
   const doc=new jsPDF();
@@ -602,7 +555,7 @@ function exportPDF(){
   doc.text('SCAN REPORT  //  '+new Date().toLocaleString(),14,27);
   doc.setDrawColor(26,143,255);doc.setLineWidth(.3);doc.line(14,31,196,31);
   const v=data["Verdict (Readable)"];
-  const sc=parseScore(v["Score (0-100 Safety Rating)"]);
+  const sc=parseInt(v["Score (0-100 Safety Rating)"]);
   const{label}=getVerdict(sc,v["Malicious"]);
   doc.setFontSize(18);doc.setFont('helvetica','bold');
   if(label==='SAFE')doc.setTextColor(0,229,160);
@@ -619,10 +572,9 @@ function exportPDF(){
     ['ASN',data["ASN"]],['ASN Name',data["ASN Name"]],
     ['Server',data["Server"]],['TLS Issuer',data["TLS Issuer"]],
     ['TLS Valid From',data["TLS Valid From"]],['TLS Valid To',data["TLS Valid To"]],
-    ['WHOIS Registrar',data["WHOIS Registrar"]],['WHOIS Created',data["WHOIS Created"]],
-    ['WHOIS Expires',data["WHOIS Expires"]],['WHOIS Age Days',String(data["WHOIS Age Days"]||'N/A')],
     ['Malicious',String(v["Malicious"])],['Has Verdicts',String(v["Has Verdicts"])],
-    ['Categories',v["Categories"]],['Tags',v["Tags"]],
+    ['Categories',v["Categories"]],['Brands',v["Brands"]],
+    ['Tags',v["Tags"]],['Unique Countries',String(data["Unique Countries"])],
     ['Processed At',data["Processed At"]]
   ];
   let y=66;
@@ -634,7 +586,7 @@ function exportPDF(){
     if(y>272){doc.addPage();doc.setFillColor(2,8,15);doc.rect(0,0,210,297,'F');y=14;}
   });
   doc.setFontSize(6.5);doc.setTextColor(30,60,82);
-  doc.text('© 2025 THREAT LINK DETECTOR  |  POWERED BY VIRUSTOTAL & IPQUALITYSCORE',14,290);
+  doc.text('© 2025 THREAT LINK DETECTOR  |  POWERED BY URLSCAN.IO',14,290);
   doc.save('TLD_Report_'+Date.now()+'.pdf');
   toast('PDF saved!','safe');
 }
@@ -652,7 +604,7 @@ async function scan(){
   resultDiv.innerHTML='';
   const btn=document.getElementById('bscan');
   btn.disabled=true;btn.textContent='SCANNING...';
-  showProg(6,'SUBMITTING TO VIRUSTOTAL...',1);
+  showProg(6,'SUBMITTING TO URLSCAN.IO...',1);
   await delay(200);
   showProg(18,'RESOLVING DNS...',2);
   try{
@@ -672,53 +624,28 @@ async function scan(){
     showProg(100,'ANALYSIS COMPLETE',6);
     setTimeout(hideProg,800);
     btn.disabled=false;btn.textContent='▶ SCAN';
-
-    const v        = data["Verdict (Readable)"];
-    const scoreStr = v["Score (0-100 Safety Rating)"];
-    const score    = parseScore(scoreStr);
-    const{label,cls} = getVerdict(score, v["Malicious"]);
-    const desc     = verdictDesc(label);
-    const enriched = enrichTags(data);
-    const heuristics = computeHeuristics(urlVal, data);
-    const blacklist  = buildBlacklist(data);
-    const engines    = buildEngines(data);
-
-    // ── Redirect chain ─────────────────────────────────────────────────────
-    const redirChain = [data["Input URL"], data["Resolved URL"] && data["Resolved URL"] !== data["Input URL"] ? data["Resolved URL"] : null].filter(Boolean);
-
-    // ── Domain age ─────────────────────────────────────────────────────────
-    const domainAge = buildDomainAge(data);
-
-    // ── TLS progress bar ──────────────────────────────────────────────────
-    const tlsPct = calcTlsPct(data);
-
-    // ── WHOIS risk flags (combine backend flags) ───────────────────────────
-    const whoisFlags = [
-      ...(data["WHOIS Risk Flags"] || []),
-      ...(data["TLS Risk Flags"]   || []),
-    ];
-
-    const timeline   = buildTimeline(data);
-    const flagged    = engines.filter(e=>!e.clean).length;
-    const faviconUrl = `https://www.google.com/s2/favicons?domain=${esc(data["Domain"]||'')}&sz=64`;
-
-    // ── Helper: display a value, or "Not available" ────────────────────────
-    const d = (val, fallback='Not available') => {
-      const v = na(val);
-      return v === 'N/A' ? fallback : v;
-    };
-
-    // ── WHOIS registrar — prefer backend field, fallback to ASN Name ───────
-    const registrar  = d(data["WHOIS Registrar"]) !== 'Not available'
-                       ? d(data["WHOIS Registrar"])
-                       : d(data["ASN Name"]);
-
-    // ── Age display ────────────────────────────────────────────────────────
-    const ageDisplay = domainAge.display !== 'N/A'
-                       ? domainAge.display.split(' ')[0]
-                       : '—';
-
-    saveHist(urlVal, scoreStr, label);
+    const v=data["Verdict (Readable)"];
+    const scoreStr=v["Score (0-100 Safety Rating)"];
+    const score=parseInt(scoreStr);
+    const{label,cls}=getVerdict(score,v["Malicious"]);
+    const desc=verdictDesc(label);
+    const enriched=enrichTags(data);
+    const heuristics=computeHeuristics(urlVal,data);
+    const blacklist=buildBlacklist(data);
+    const engines=buildEngines(data);
+    const redirChain=[data["Input URL"],data["Resolved URL"]&&data["Resolved URL"]!==data["Input URL"]?data["Resolved URL"]:null].filter(Boolean);
+    const whois=buildWhois(data);
+    const timeline=buildTimeline(data);
+    const flagged=engines.filter(e=>!e.clean).length;
+    let tlsPct=70;
+    try{
+      const from=new Date(data["TLS Valid From"]);
+      const to=new Date(data["TLS Valid To"]);
+      const now=new Date();
+      tlsPct=Math.max(0,Math.min(100,((now-from)/(to-from))*100));
+    }catch{}
+    saveHist(urlVal,scoreStr,label);
+    const faviconUrl=`https://www.google.com/s2/favicons?domain=${esc(data["Domain"]||'')}&sz=64`;
  
     resultDiv.innerHTML=`
     <div class="verdict-zone ${cls} fade">
@@ -740,23 +667,16 @@ async function scan(){
       <button class="bact danger" onclick="clearResult()">✕ CLEAR</button>
     </div>
     <div class="dgrid fade">
-
-      <!-- Site Preview -->
       <div class="dcard full">
         <div class="dhead"><div class="dicon ic-blue">👁</div><div><div class="dtitle">Site Preview & Identity</div><div class="dsub">FAVICON · DOMAIN · HOSTING</div></div></div>
         <div class="dbody">
           <div class="preview-row">
             <div class="fav-wrap"><img src="${faviconUrl}" alt="fav" onerror="this.style.display='none';this.nextSibling.style.display='flex'" loading="lazy"><span class="fav-fallback" style="display:none">🌐</span></div>
-            <div class="preview-info">
-              <div class="prev-title">${esc(d(data["Domain"],'Unknown Domain'))}</div>
-              <div class="prev-desc">Hosted on ${esc(d(data["ASN Name"],'unknown'))} · Server: ${esc(d(data["Server"],'unknown'))} · ${esc(d(data["Country"],'unknown'))}</div>
-            </div>
+            <div class="preview-info"><div class="prev-title">${esc(data["Domain"]||'Unknown Domain')}</div><div class="prev-desc">Hosted on ${esc(data["ASN Name"]||'unknown')} · Server: ${esc(data["Server"]||'unknown')} · ${esc(data["Country"]||'unknown')}</div></div>
           </div>
           ${data["Screenshot"]?`<img class="ss-img" src="${esc(data["Screenshot"])}" alt="Screenshot" loading="lazy">`:'<div style="text-align:center;padding:14px;font-family:\'Share Tech Mono\',monospace;font-size:.68rem;color:var(--text-muted)">// no screenshot available //</div>'}
         </div>
       </div>
-
-      <!-- Multi-Engine Results -->
       <div class="dcard full">
         <div class="dhead"><div class="dicon ic-purple">⚙</div><div><div class="dtitle">Multi-Engine Scan Results</div><div class="dsub">VIRUSTOTAL-STYLE · ${engines.length} ENGINES</div></div></div>
         <div class="dbody">
@@ -767,78 +687,52 @@ async function scan(){
           <div class="engines-list">${engines.map(e=>`<div class="eng-item"><div class="eng-left"><div class="eng-dot" style="background:${e.clean?'var(--safe)':'var(--malicious)'};box-shadow:0 0 6px ${e.clean?'var(--safe)':'var(--malicious)'}"></div><div><div class="eng-name">${e.name}</div><div class="eng-category">${e.cat}</div></div></div><div class="eng-result ${e.clean?'eng-clean':'eng-threat'}">${e.clean?'✓ CLEAN':'✕ FLAGGED'}</div></div>`).join('')}</div>
         </div>
       </div>
-
-      <!-- URL Information -->
       <div class="dcard">
         <div class="dhead"><div class="dicon ic-blue">🔗</div><div><div class="dtitle">URL Information</div><div class="dsub">INPUT · RESOLVED · SERVER</div></div></div>
         <div class="dbody">
-          <div class="drow"><span class="dkey">INPUT URL</span><span class="dval mono">${trunc(esc(d(data["Input URL"])),42)}</span></div>
-          <div class="drow"><span class="dkey">RESOLVED</span><span class="dval mono">${trunc(esc(d(data["Resolved URL"])),42)}</span></div>
-          <div class="drow"><span class="dkey">DOMAIN</span><span class="dval big blue">${esc(d(data["Domain"]))}</span></div>
-          <div class="drow"><span class="dkey">SERVER</span><span class="dval mono">${esc(d(data["Server"]))}</span></div>
+          <div class="drow"><span class="dkey">INPUT URL</span><span class="dval mono">${trunc(esc(data["Input URL"]),42)}</span></div>
+          <div class="drow"><span class="dkey">RESOLVED</span><span class="dval mono">${trunc(esc(data["Resolved URL"]),42)}</span></div>
+          <div class="drow"><span class="dkey">DOMAIN</span><span class="dval big blue">${esc(data["Domain"]||'N/A')}</span></div>
+          <div class="drow"><span class="dkey">SERVER</span><span class="dval mono">${esc(data["Server"]||'N/A')}</span></div>
         </div>
       </div>
-
-      <!-- Network & Location -->
       <div class="dcard">
         <div class="dhead"><div class="dicon ic-teal">🌐</div><div><div class="dtitle">Network & Location</div><div class="dsub">IP · GEO · ASN</div></div></div>
         <div class="dbody">
-          <div class="drow"><span class="dkey">IP ADDRESS</span><span class="dval big mono">${esc(d(data["IP Address"]))}</span></div>
-          <div class="drow"><span class="dkey">LOCATION</span><span class="dval">${esc([data["City"],data["Country"]].filter(v=>v&&v!=='N/A').join(', ')||'Not available')}</span></div>
-          <div class="drow"><span class="dkey">ASN</span><span class="dval mono">${esc(d(data["ASN"]))}</span></div>
-          <div class="drow"><span class="dkey">HOSTING</span><span class="dval">${esc(d(data["ASN Name"]))}</span></div>
+          <div class="drow"><span class="dkey">IP ADDRESS</span><span class="dval big mono">${esc(data["IP Address"]||'N/A')}</span></div>
+          <div class="drow"><span class="dkey">LOCATION</span><span class="dval">${esc([data["City"],data["Country"]].filter(Boolean).join(', ')||'N/A')}</span></div>
+          <div class="drow"><span class="dkey">ASN</span><span class="dval mono">${esc(data["ASN"]||'N/A')}</span></div>
+          <div class="drow"><span class="dkey">HOSTING</span><span class="dval">${esc(data["ASN Name"]||'N/A')}</span></div>
           <div class="drow"><span class="dkey">COUNTRIES</span><span class="dval big blue">${esc(String(data["Unique Countries"]||'N/A'))}</span></div>
         </div>
       </div>
-
-      <!-- TLS / SSL Certificate -->
       <div class="dcard">
         <div class="dhead"><div class="dicon ic-amber">🔒</div><div><div class="dtitle">TLS / SSL Certificate</div><div class="dsub">ISSUER · VALIDITY · TRUST</div></div></div>
         <div class="dbody">
-          <div class="drow"><span class="dkey">ISSUER</span><span class="dval">${esc(d(data["TLS Issuer"]))}</span></div>
+          <div class="drow"><span class="dkey">ISSUER</span><span class="dval">${esc(data["TLS Issuer"]||'N/A')}</span></div>
           <div class="drow"><span class="dkey">TRUST STATUS</span><span class="dval ${data["TLS Issuer"]&&data["TLS Issuer"]!=='N/A'?'green':'red'}">${data["TLS Issuer"]&&data["TLS Issuer"]!=='N/A'?'✓ VALID':'⚠ UNKNOWN'}</span></div>
-          <div class="drow"><span class="dkey">DAYS LEFT</span><span class="dval ${data['TLS Days Remaining']!=null?(data['TLS Days Remaining']<30?'amber':'green'):''}">
-            ${data["TLS Days Remaining"]!=null ? data["TLS Days Remaining"]+' days' : 'N/A'}
-          </span></div>
           <div class="tls-vis">
-            <div class="tls-dr"><span>${esc(d(data["TLS Valid From"],'—'))}</span><span>${esc(d(data["TLS Valid To"],'—'))}</span></div>
+            <div class="tls-dr"><span>${esc(data["TLS Valid From"]||'—')}</span><span>${esc(data["TLS Valid To"]||'—')}</span></div>
             <div class="tls-bwrap"><div class="tls-b" id="tlsb" style="width:0%"></div></div>
             <div class="tls-dr" style="justify-content:center;margin-top:3px"><span style="color:var(--safe)">CERTIFICATE VALIDITY TIMELINE</span></div>
           </div>
-          ${(data["TLS Risk Flags"]||[]).length?
-            `<div style="margin-top:8px">${(data["TLS Risk Flags"]||[]).map(f=>`<div style="font-family:'Share Tech Mono',monospace;font-size:.62rem;color:var(--suspicious);margin-bottom:3px">${esc(f)}</div>`).join('')}</div>`:''
-          }
         </div>
       </div>
-
-      <!-- Domain Intelligence (WHOIS) -->
       <div class="dcard">
         <div class="dhead"><div class="dicon ic-cyan">📋</div><div><div class="dtitle">Domain Intelligence</div><div class="dsub">WHOIS · REGISTRAR · AGE</div></div></div>
         <div class="dbody">
-          <div class="whois-age">
-            <div><div class="age-big">${esc(ageDisplay)}</div></div>
-            <div>
-              <div class="age-lbl">DOMAIN AGE</div>
-              <div class="age-note">${esc(domainAge.note)}</div>
-            </div>
-          </div>
-          <div class="drow"><span class="dkey">DOMAIN</span><span class="dval blue">${esc(d(data["Domain"]))}</span></div>
-          <div class="drow"><span class="dkey">REGISTRAR</span><span class="dval">${esc(registrar)}</span></div>
-          <div class="drow"><span class="dkey">REGISTERED</span><span class="dval mono" style="font-size:.68rem">${esc(d(data["WHOIS Created"]))}</span></div>
-          <div class="drow"><span class="dkey">EXPIRES</span><span class="dval mono" style="font-size:.68rem">${esc(d(data["WHOIS Expires"]))}</span></div>
-          <div class="drow"><span class="dkey">COUNTRY</span><span class="dval">${esc(d(data["Country"]))}</span></div>
-          <div class="drow"><span class="dkey">NAMESERVERS</span><span class="dval mono" style="font-size:.62rem">${esc((data["WHOIS Nameservers"]||[]).join(', ')||'N/A')}</span></div>
-          ${whoisFlags.length?`<div style="margin-top:8px">${whoisFlags.map(f=>`<div style="font-family:'Share Tech Mono',monospace;font-size:.62rem;color:var(--suspicious);margin-bottom:3px">${esc(f)}</div>`).join('')}</div>`:''}
+          <div class="whois-age"><div><div class="age-big">${esc(whois.ageEst.split(' ')[0])}</div></div><div><div class="age-lbl">DOMAIN AGE ESTIMATE</div><div class="age-note">${esc(whois.ageEst)}</div></div></div>
+          <div class="drow"><span class="dkey">REGISTRAR</span><span class="dval">${esc(whois.registrar)}</span></div>
+          <div class="drow"><span class="dkey">HOSTING</span><span class="dval">${esc(whois.hosting)}</span></div>
+          <div class="drow"><span class="dkey">COUNTRY</span><span class="dval">${esc(whois.country)}</span></div>
+          <div class="drow"><span class="dkey">TLS CREATED</span><span class="dval mono">${esc(whois.created)}</span></div>
+          <div class="drow"><span class="dkey">TLS EXPIRES</span><span class="dval mono">${esc(whois.expires)}</span></div>
         </div>
       </div>
-
-      <!-- Blacklist Checks -->
       <div class="dcard full">
         <div class="dhead"><div class="dicon ic-red">🛡</div><div><div class="dtitle">Threat Database Checks</div><div class="dsub">BLACKLIST · PHISHING · MALWARE FEEDS</div></div></div>
         <div class="dbody"><div class="blgrid">${blacklist.map(e=>`<div class="blitem ${e.pass?'pass':'fail'}"><span class="blname">${e.name}</span><span class="blstatus">${e.pass?'✓ CLEAN':'✕ LISTED'}</span></div>`).join('')}</div></div>
       </div>
-
-      <!-- Redirect Chain -->
       <div class="dcard">
         <div class="dhead"><div class="dicon ic-purple">⛓</div><div><div class="dtitle">Redirect Chain</div><div class="dsub">INPUT → FINAL DESTINATION</div></div></div>
         <div class="dbody">
@@ -846,32 +740,25 @@ async function scan(){
           <ul class="rchain">${redirChain.map((url,i)=>`<li class="${i===redirChain.length-1?'rchain-final':''}"><div class="rchain-num">${i+1}</div><div><div class="rchain-url">${esc(url)}</div><div class="rchain-note">${i===0?'ORIGINAL INPUT':'FINAL DESTINATION'}</div></div>${i<redirChain.length-1?'<div class="rchain-arrow">↓</div>':''}</li>`).join('')}</ul>
         </div>
       </div>
-
-      <!-- Threat Intelligence -->
       <div class="dcard">
         <div class="dhead"><div class="dicon ic-red">⚑</div><div><div class="dtitle">Threat Intelligence</div><div class="dsub">VERDICT · CATEGORIES · SIGNALS</div></div></div>
         <div class="dbody">
-          <div class="drow"><span class="dkey">SAFETY SCORE</span><span class="dval big ${cls==='safe'?'green':cls==='suspicious'?'amber':'red'}">${score} / 100</span></div>
+          <div class="drow"><span class="dkey">SAFETY SCORE</span><span class="dval big ${cls==='safe'?'green':cls==='suspicious'?'amber':'red'}">${esc(scoreStr)}</span></div>
           <div class="drow"><span class="dkey">MALICIOUS</span><span class="dval ${v["Malicious"]?'red':'green'}">${v["Malicious"]}</span></div>
           <div class="drow"><span class="dkey">CATEGORIES</span><span class="dval">${esc(enriched.cats)}</span></div>
           <div class="drow"><span class="dkey">BRANDS</span><span class="dval">${esc(enriched.brands)}</span></div>
           <div class="drow"><span class="dkey">TAGS</span><span class="dval">${esc(enriched.tags)}</span></div>
-          <div class="drow"><span class="dkey">PROCESSED</span><span class="dval mono">${esc(d(data["Processed At"]))}</span></div>
+          <div class="drow"><span class="dkey">PROCESSED</span><span class="dval mono">${esc(data["Processed At"]||'N/A')}</span></div>
         </div>
       </div>
-
-      <!-- Heuristic Engine -->
       <div class="dcard full">
         <div class="dhead"><div class="dicon ic-purple">🧠</div><div><div class="dtitle">Heuristic Detection Engine</div><div class="dsub">ENTROPY · TYPOSQUATTING · KEYWORDS · HOMOGRAPH</div></div></div>
         <div class="dbody"><div class="hgrid">${heuristics.map(h=>`<div class="hitem2"><div class="hitem2-label">${h.label}</div><div class="hitem2-val ${h.cls}">${esc(h.val)}</div><div class="hitem2-bar"><div class="hitem2-fill ${h.cls}" style="width:${h.pct}%"></div></div></div>`).join('')}</div></div>
       </div>
-
-      <!-- Scan Timeline -->
       <div class="dcard full">
         <div class="dhead"><div class="dicon ic-teal">⏱</div><div><div class="dtitle">Scan Timeline</div><div class="dsub">STEP-BY-STEP ANALYSIS LOG</div></div></div>
         <div class="dbody"><div class="timeline">${timeline.map(t=>`<div class="tl-item"><div class="tl-dot done">${t.icon}</div><div class="tl-content"><div class="tl-title">${t.label}</div><div class="tl-detail">${esc(t.detail)}</div></div><div class="tl-time">${t.time}</div></div>`).join('')}</div></div>
       </div>
-
     </div>`;
  
     setTimeout(()=>animRing(score),200);
@@ -880,7 +767,7 @@ async function scan(){
  
   }catch(err){
     hideProg();btn.disabled=false;btn.textContent='▶ SCAN';
-    resultDiv.innerHTML=`<div class="errc fade"><div class="errt">⚠ CONNECTION ERROR</div><div class="errb">Cannot reach backend on port 8000.<br><br>Run: <span class="errcmd">uvicorn backend_vt:app --reload</span></div></div>`;
+    resultDiv.innerHTML=`<div class="errc fade"><div class="errt">⚠ CONNECTION ERROR</div><div class="errb">Cannot reach backend on port 8000.<br><br>Run: <span class="errcmd">uvicorn backend:app --reload</span></div></div>`;
   }
 }
 function copyJSON(){if(!window._scan)return;navigator.clipboard.writeText(JSON.stringify(window._scan,null,2));toast('JSON copied!','safe');}
@@ -889,7 +776,7 @@ function clearResult(){document.getElementById('result').innerHTML='';document.g
 document.getElementById('url').addEventListener('keydown',e=>{if(e.key==='Enter')scan();});
  
 // ══════════════════════════════════════
-// TAB SYSTEM — phone tab removed
+// TAB SYSTEM
 // ══════════════════════════════════════
 function switchTab(name){
   document.querySelectorAll('.tab-panel').forEach(p=>p.style.display='none');
@@ -901,64 +788,9 @@ function switchTab(name){
   if(name==='threats'){threatLoaded=true;loadThreats();}
 }
  
-// ══════════════════════════════════════
-// QR CODE ANALYZER
-// ══════════════════════════════════════
-function handleQRDrop(event){
-  event.preventDefault();
-  document.getElementById('qr-dropzone').style.borderColor='var(--border)';
-  const file=event.dataTransfer.files[0];
-  if(file)processQRFile(file);
-}
-function decodeQR(event){
-  const file=event.target.files[0];
-  if(file)processQRFile(file);
-}
-function processQRFile(file){
-  const reader=new FileReader();
-  reader.onload=function(e){
-    const img=new Image();
-    img.onload=function(){
-      const canvas=document.getElementById('qrCanvas');
-      canvas.width=img.width;
-      canvas.height=img.height;
-      const ctx=canvas.getContext('2d');
-      ctx.drawImage(img,0,0);
-      const imageData=ctx.getImageData(0,0,canvas.width,canvas.height);
-      const tryDecode=(attempts)=>{
-        if(typeof jsQR==='undefined'){
-          if(attempts<=0){
-            document.getElementById('qr-result').innerHTML=renderError('jsQR failed to load. Check your internet connection and try refreshing.');
-            return;
-          }
-          setTimeout(()=>tryDecode(attempts-1),300);
-          return;
-        }
-        const code=jsQR(imageData.data,imageData.width,imageData.height);
-        if(code){
-          const val=code.data;
-          const isURL=val.startsWith('http://')||val.startsWith('https://');
-          document.getElementById('qr-result').innerHTML=`
-            <div class="dcard fade" style="margin-top:12px">
-              <div class="dhead"><div class="dicon ic-blue">📷</div><div><div class="dtitle">QR Code Decoded</div><div class="dsub">CONTENT ANALYSIS</div></div></div>
-              <div class="dbody">
-                <div class="drow"><span class="dkey">CONTENT TYPE</span><span class="dval ${isURL?'blue':'amber'}">${isURL?'🔗 URL':'📝 TEXT'}</span></div>
-                <div class="drow"><span class="dkey">DECODED VALUE</span><span class="dval mono" style="font-size:.7rem;word-break:break-all">${esc(val)}</span></div>
-                ${isURL?`<div style="margin-top:14px"><button class="btn-scan" style="width:100%" onclick="switchTab('scanner');document.getElementById('url').value='${esc(val)}';scan()">▶ SCAN THIS URL NOW</button></div>`:''}
-              </div>
-            </div>`;
-          toast(isURL?'URL extracted — ready to scan!':'Text decoded from QR','safe');
-        }else{
-          document.getElementById('qr-result').innerHTML=renderError('No QR code detected. Try a clearer image with good lighting.');
-          toast('No QR code found','warn');
-        }
-      };
-      tryDecode(10);
-    };
-    img.src=e.target.result;
-  };
-  reader.readAsDataURL(file);
-}
+
+ 
+
  
 // ══════════════════════════════════════
 // SSL INSPECTOR
@@ -1048,7 +880,7 @@ async function lookupWhois(){
 // ══════════════════════════════════════
 // LIVE THREAT FEED
 // ══════════════════════════════════════
-let threatLoaded=false;
+let threatLoaded= false;
 async function loadThreats(){
   if(threatLoaded)return;
   const el=document.getElementById('threat-result');
@@ -1089,6 +921,7 @@ async function loadThreats(){
           </div>`;
         }).join('')}
       </div>`;
+    threatLoaded=true;
     toast(`${data.count} live threats loaded`,'safe');
   }catch(err){
     el.innerHTML=renderError('Cannot reach backend.');
@@ -1108,9 +941,9 @@ function renderError(msg){
 // Init
 renderHist();
 updateAnalytics();
-const params=new URLSearchParams(window.location.search);
-const preUrl=params.get('url');
-if(preUrl){document.getElementById('url').value=preUrl;scan();}
+const params = new URLSearchParams(window.location.search);
+const preUrl = params.get('url');
+if(preUrl){ document.getElementById('url').value = preUrl; scan(); }
 document.querySelectorAll('.tab-panel').forEach(p=>p.style.display='none');
 document.getElementById('panel-scanner').style.display='block';
 document.getElementById('tab-scanner').classList.add('active');
