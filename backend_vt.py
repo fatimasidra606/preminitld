@@ -19,12 +19,12 @@ app.add_middleware(
 # ── API KEYS ──
 URLSCAN_SCAN_API    = "https://urlscan.io/api/v1/scan/"
 URLSCAN_RESULT_API  = "https://urlscan.io/api/v1/result/"
-URLSCAN_API_KEY     = "0197a872-01f3-70dc-a778-719594c68cf1"
+URLSCAN_API_KEY     = "0197a872-01-70dc-a778-719594c68cf1"
  
-VIRUSTOTAL_API_KEY  = "feaa341becafde9059ea920c0839694272997c447556b0cb1417e224588755c1"
+VIRUSTOTAL_API_KEY  = "feaa341becafde9059ea920c08394272997c447556b0cb1417e224588755c1"
 VIRUSTOTAL_URL_API  = "https://www.virustotal.com/api/v3/urls"
  
-IPQS_API_KEY        = "YrbVfb0Xme9BL4huJrGqXIzH4I4uRnUm"
+IPQS_API_KEY        = "YrbVfb0XmBL4huJrGqXIzH4I4uRnUm"
 IPQS_API_URL        = "https://www.ipqualityscore.com/api/json/url/{key}/{url}"
  
  
